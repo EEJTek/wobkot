@@ -1,29 +1,572 @@
 <!doctype html>
-<html>
-  <head>
-    <style>
-      html,
-      body {
-        height: 100%;
-        margin: 0;
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <title>JTek  Ltd PS5</title>
+
+  <!-- =========================================================
+       BRAND / PS5 LOGO / FAVICON CUSTOMIZATION
+       1) BRAND_LOGO_URL: your custom brand logo image URL.
+       2) PS5_LOGO_URL: your PS5 logo image URL.
+       3) PAGE_ICON_URL: your .ico / .png / .svg favicon URL.
+       Leave any URL empty to use the built-in fallback.
+       ========================================================= -->
+  <link id="site-favicon" rel="icon" href="./images/logo.ico">
+
+  <style>
+    :root {
+      --bg: #060914;
+      --panel: rgba(12, 22, 42, .82);
+      --panel-strong: rgba(8, 16, 32, .94);
+      --line: rgba(87, 180, 255, .20);
+      --cyan: #48eaff;
+      --blue: #648dff;
+      --purple: #a47cff;
+      --text: #eaf5ff;
+      --muted: #8297b7;
+      --green: #58ffb3;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 5%, rgba(35, 128, 255, .22), transparent 34%),
+        radial-gradient(ellipse at 88% 22%, rgba(139, 76, 255, .16), transparent 32%),
+        linear-gradient(135deg, #060914 0%, #0a1122 52%, #070a16 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(93, 169, 255, .09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(93, 169, 255, .09) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000, transparent 90%);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .08;
+      background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.05) 4px);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 46px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand-logo-box {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(72, 234, 255, .48);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(72,234,255,.16), rgba(100,141,255,.08));
+      box-shadow: 0 0 30px rgba(72,234,255,.16), inset 0 0 20px rgba(72,234,255,.08);
+    }
+    .brand-logo-box img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .brand-symbol {
+      color: var(--cyan);
+      font-size: 25px;
+      font-weight: 900;
+      text-shadow: 0 0 18px rgba(72,234,255,.85);
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: .2em;
+      white-space: nowrap;
+    }
+    .brand-caption {
+      margin-top: 5px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .18em;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 顶部 PS5 Logo 图片展示框（放大 + 白色底色） */
+    .ps5-logo-badge {
+      height: 46px;
+      padding: 4px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 11px;
+      background: #ffffff;
+      box-shadow: 0 0 20px rgba(72, 234, 255, .22);
+      overflow: hidden;
+    }
+    .ps5-logo-badge img {
+      display: none;
+      max-height: 36px;
+      max-width: 120px;
+      width: auto;
+      object-fit: contain;
+    }
+    .ps5-logo-fallback {
+      color: #081122;
+      font: 800 11px var(--mono);
+      letter-spacing: .16em;
+      white-space: nowrap;
+    }
+
+    button {
+      color: #dff5ff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: rgba(17, 31, 55, .76);
+      cursor: pointer;
+      font: 700 11px inherit;
+      letter-spacing: .08em;
+      transition: .2s ease;
+    }
+    button:hover {
+      border-color: rgba(72,234,255,.7);
+      box-shadow: 0 0 22px rgba(72,234,255,.13);
+      transform: translateY(-1px);
+    }
+    .lang-button {
+      min-width: 100px;
+      color: var(--cyan);
+      border-color: rgba(72,234,255,.3);
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 25px;
+    }
+    .eyebrow-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow {
+      color: var(--cyan);
+      font: 10px var(--mono);
+      letter-spacing: .24em;
+    }
+
+    /* 主标题上方 PS5 Logo 图片展示框（放大 + 白色底色） */
+    .hero-ps5-logo {
+      display: none;
+      height: 34px;
+      max-width: 120px;
+      width: auto;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      object-fit: contain;
+      box-shadow: 0 0 14px rgba(72, 234, 255, .28);
+    }
+    h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -.045em;
+    }
+    .headline-glow {
+      color: transparent;
+      background: linear-gradient(90deg, #f1fbff 0%, #56eaff 48%, #a58bff 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+    .hero-desc {
+      max-width: 660px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .ready-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      color: #aaffd7;
+      border: 1px solid rgba(88,255,179,.22);
+      border-radius: 99px;
+      background: rgba(34,132,94,.09);
+      font: 9px var(--mono);
+      letter-spacing: .14em;
+      white-space: nowrap;
+    }
+    .ready-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 50% { opacity: .35; } }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(230px, .72fr);
+      gap: 16px;
+    }
+    .panel {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(16,29,53,.91), rgba(8,15,29,.91));
+      box-shadow: 0 20px 65px rgba(0,0,0,.34);
+      backdrop-filter: blur(16px);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(87,180,255,.14);
+    }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .15em;
+    }
+    .panel-heading::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .panel-meta {
+      color: #607b9f;
+      font: 9px var(--mono);
+      letter-spacing: .12em;
+    }
+    .console-wrap {
+      padding: 12px;
+      background: rgba(2,7,16,.42);
+    }
+    /* Keep this ID: src/main.js writes its output into #console. */
+    #console {
+      width: 100%;
+      height: 440px;
+      min-height: 260px;
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border: 1px solid rgba(87,180,255,.13);
+      border-radius: 10px;
+      color: #b9d7f2;
+      background: rgba(2,7,16,.9);
+      font: 12px/1.75 var(--mono);
+      scrollbar-color: #245d87 #08111f;
+      scrollbar-width: thin;
+    }
+    .side-column { display: flex; flex-direction: column; gap: 16px; }
+    .stats { padding: 15px 18px; }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(87,180,255,.1);
+    }
+    .stat-row:last-child { border-bottom: 0; }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-value { color: #e3f7ff; font: 10px var(--mono); text-align: right; }
+    .cyan { color: var(--cyan); }
+    .info-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.85;
+    }
+    .info-content { padding: 17px 18px; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      color: #536987;
+      font: 9px var(--mono);
+      letter-spacing: .12em;
+    }
+
+    @media (max-width: 760px) {
+      .app { width: calc(100% - 24px); padding-top: 17px; }
+      .topbar { align-items: flex-start; margin-bottom: 34px; }
+      .brand-title { font-size: 11px; letter-spacing: .12em; }
+      .brand-caption { font-size: 8px; }
+      .top-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .ps5-logo-badge { height: 40px; padding: 3px 12px; }
+      .ps5-logo-badge img { max-height: 30px; max-width: 96px; }
+      .hero-ps5-logo { height: 28px; max-width: 96px; }
+      button { padding: 9px 10px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .layout { grid-template-columns: 1fr; }
+      #console { height: 52vh; }
+      .footer { flex-direction: column; }
+    }
+  </style>
+
+  <!-- Keep the original script path so the existing PS5 logic still loads. -->
+  <script src="src/main.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-box">
+          <span class="brand-symbol" id="brand-fallback">J</span>
+          <img id="brand-logo" alt="Brand logo">
+        </div>
+        <div>
+          <div class="brand-title" id="brand-title">JTek Ltd <span class="cyan">/</span> PS5</div>
+          <div class="brand-caption" data-i18n="brandCaption">PS5 Jalibreak</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <!-- 顶部 PS5 Logo 图片展示位 -->
+        <div class="ps5-logo-badge" title="PS5 Logo">
+          <span class="ps5-logo-fallback" id="ps5-logo-fallback">PS5 LOGO</span>
+          <img id="ps5-logo-top" alt="PS5 Logo">
+        </div>
+        <button class="lang-button" id="language-toggle" type="button">English</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow-row">
+          <div class="eyebrow" data-i18n="eyebrow">PlayStation 5</div>
+          <!-- 主标题上方 PS5 Logo 图片展示位 -->
+          <img class="hero-ps5-logo" id="ps5-logo-hero" alt="PS5 Logo">
+        </div>
+        <h1><span class="headline-glow" data-i18n="headline">次世代PS5端口</span></h1>
+        <p class="hero-desc" data-i18n="description">PS5 工具链打造的轻量控制界面</p>
+      </div>
+      <div class="ready-pill"><span class="ready-dot"></span><span data-i18n="ready">SYSTEM READY</span></div>
+    </section>
+
+    <section class="layout">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-heading" data-i18n="consoleTitle">运行日志 / CONSOLE</div>
+          <div class="panel-meta">LIVE OUTPUT · STDOUT</div>
+        </div>
+        <div class="console-wrap">
+          <pre id="console"></pre>
+        </div>
+      </article>
+
+      <aside class="side-column">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-heading" data-i18n="statusTitle">系统状态</div>
+            <div class="panel-meta">STATUS 01</div>
+          </div>
+          <div class="stats">
+            <div class="stat-row"><span class="stat-label" data-i18n="platform">运行平台</span><span class="stat-value">PLAYSTATION 5</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="interface">界面状态</span><span class="stat-value cyan" data-i18n="online">ONLINE</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="language">当前语言</span><span class="stat-value" id="language-status">简体中文</span></div>
+            <div class="stat-row"><span class="stat-label" data-i18n="version">界面版本</span><span class="stat-value">NEON 1.0</span></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-heading" data-i18n="aboutTitle">终端信息</div>
+            <div class="panel-meta">SYSTEM INFO</div>
+          </div>
+          <div class="info-content">
+            <p class="info-copy" data-i18n="aboutText">控制台输出区域已就绪</p>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>JTek Ltd PS5</span>
+      <span>Network access</span>
+    </footer>
+  </main>
+
+  <script>
+    /*
+     * =========================================================
+     * CUSTOM BRANDING & PS5 LOGO
+     * =========================================================
+     * BRAND_LOGO_URL: set to your custom brand logo URL, e.g. "./images/meme.png"
+     * PS5_LOGO_URL:   set to your PS5 logo image URL, e.g. "./images/ps5.svg"
+     * PAGE_ICON_URL:  set to your favicon URL, e.g. "./images/logo.svg"
+     * Leave any string empty to keep its built-in fallback.
+     */
+    const BRAND_LOGO_URL = "./images/meme.png";    // <-- 自定义品牌 Logo 地址
+    const PS5_LOGO_URL   = "./images/ps5.svg";     // <-- PS5 Logo 图片地址
+    const PAGE_ICON_URL  = "./images/logo.svg";     // <-- 页面 ICO / PNG / SVG 地址
+
+    (function setupBranding() {
+      const logo = document.getElementById("brand-logo");
+      const fallback = document.getElementById("brand-fallback");
+      const ps5Top = document.getElementById("ps5-logo-top");
+      const ps5Hero = document.getElementById("ps5-logo-hero");
+      const ps5Fallback = document.getElementById("ps5-logo-fallback");
+      const favicon = document.getElementById("site-favicon");
+
+      if (BRAND_LOGO_URL.trim()) {
+        logo.src = BRAND_LOGO_URL.trim();
+        logo.onload = () => {
+          logo.style.display = "block";
+          fallback.style.display = "none";
+        };
+        logo.onerror = () => {
+          logo.style.display = "none";
+          fallback.style.display = "block";
+        };
       }
-      #console {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 20px;
-        font-size: 12px;
-        overflow: auto;
-        box-sizing: border-box;
-        font-family: 'Lucida Console', 'Courier New', 'Menlo';
-        background-color: #131416;
-        color: #c1c2c5;
+
+      if (PS5_LOGO_URL.trim()) {
+        const cleanPs5Url = PS5_LOGO_URL.trim();
+        ps5Top.src = cleanPs5Url;
+        ps5Hero.src = cleanPs5Url;
+
+        ps5Top.onload = () => {
+          ps5Top.style.display = "block";
+          ps5Fallback.style.display = "none";
+        };
+        ps5Top.onerror = () => {
+          ps5Top.style.display = "none";
+          ps5Fallback.style.display = "inline";
+        };
+
+        ps5Hero.onload = () => {
+          ps5Hero.style.display = "inline-block";
+        };
+        ps5Hero.onerror = () => {
+          ps5Hero.style.display = "none";
+        };
       }
-    </style>
-    <script src="src/main.js" defer></script>
-    <title>Wobkot</title>
-  </head>
-  <body>
-    <pre id="console"></pre>
-  </body>
+
+      if (PAGE_ICON_URL.trim()) {
+        favicon.href = PAGE_ICON_URL.trim();
+      } else {
+        // Built-in SVG favicon fallback.
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#070b16"/><path d="M13 48 32 11l19 37h-9L32 27 22 48z" fill="#48eaff"/></svg>';
+        favicon.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+    })();
+
+    (function setupLanguage() {
+      const dictionary = {
+        zh: {
+          brandCaption: "PS5 WEB CONTROL INTERFACE",
+          eyebrow: "PLAYSTATION 5 · 系统控制台",
+          headline: "次世代控制终端",
+          description: "为 PS5 工具链打造的轻量控制界面。",
+          ready: "系统已就绪",
+          consoleTitle: "运行日志 / CONSOLE",
+          statusTitle: "系统状态",
+          platform: "运行平台",
+          interface: "界面状态",
+          online: "在线",
+          language: "当前语言",
+          version: "界面版本",
+          aboutTitle: "终端信息",
+          aboutText: "控制台输出区域已就绪"
+        },
+        en: {
+          brandCaption: "PS5 WEB CONTROL INTERFACE",
+          eyebrow: "PLAYSTATION 5 · SYSTEM CONSOLE",
+          headline: "NEXT-GEN CONTROL TERMINAL",
+          description: "A lightweight control interface built for the PS5 toolchain, featuring live runtime output, clear status hierarchy and immersive neon visuals.",
+          ready: "SYSTEM READY",
+          consoleTitle: "RUNTIME LOG / CONSOLE",
+          statusTitle: "SYSTEM STATUS",
+          platform: "PLATFORM",
+          interface: "INTERFACE",
+          online: "ONLINE",
+          language: "LANGUAGE",
+          version: "UI VERSION",
+          aboutTitle: "TERMINAL INFO",
+          aboutText: "The console output area is ready."
+        }
+      };
+
+      const toggle = document.getElementById("language-toggle");
+      const languageStatus = document.getElementById("language-status");
+      let currentLanguage = localStorage.getItem("ps5-ui-language") || "zh";
+
+      function renderLanguage() {
+        document.documentElement.lang = currentLanguage === "zh" ? "zh-CN" : "en";
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+          const key = element.getAttribute("data-i18n");
+          if (dictionary[currentLanguage][key]) {
+            element.textContent = dictionary[currentLanguage][key];
+          }
+        });
+        languageStatus.textContent = currentLanguage === "zh" ? "简体中文" : "English";
+        toggle.textContent = currentLanguage === "zh" ? "ENGLISH" : "简体中文";
+      }
+
+      toggle.addEventListener("click", () => {
+        currentLanguage = currentLanguage === "zh" ? "en" : "zh";
+        localStorage.setItem("ps5-ui-language", currentLanguage);
+        renderLanguage();
+      });
+
+      renderLanguage();
+    })();
+  </script>
+</body>
 </html>
